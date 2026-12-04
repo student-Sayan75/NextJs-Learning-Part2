@@ -11,7 +11,8 @@ const posts: Post[] = [
   {
     id: 1,
     name: "John Smith",
-    photo: "https://i.pravatar.cc/150?img=11",
+    photo:
+      "https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=1200&q=85",
     title: "Building a Better Future with Technology",
     subtitle: "How thoughtful innovation can improve everyday life.",
     content:
@@ -20,7 +21,8 @@ const posts: Post[] = [
   {
     id: 2,
     name: "Emma Wilson",
-    photo: "https://i.pravatar.cc/150?img=12",
+    photo:
+      "https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?auto=format&fit=crop&w=1200&q=85",
     title: "Make Room for Daily Learning",
     subtitle: "Small, consistent steps can lead to meaningful growth.",
     content:
@@ -29,7 +31,8 @@ const posts: Post[] = [
   {
     id: 3,
     name: "Michael Brown",
-    photo: "https://i.pravatar.cc/150?img=13",
+    photo:
+      "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS4n4Bu5raltzZm5hmiqP6He8jP0A2Rsx6n4aXtDioy9zjMXmfLapzHiVQaAcCEFBE&s=10&ec=122332363",
     title: "The Quiet Work Behind Success",
     subtitle: "Consistency and patience matter more than quick wins.",
     content:
@@ -38,7 +41,8 @@ const posts: Post[] = [
   {
     id: 4,
     name: "Sophia Davis",
-    photo: "https://i.pravatar.cc/150?img=14",
+    photo:
+      "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1200&q=85",
     title: "What Travel Teaches Us",
     subtitle: "New places invite us to see the familiar differently.",
     content:
@@ -47,7 +51,8 @@ const posts: Post[] = [
   {
     id: 5,
     name: "David Miller",
-    photo: "https://i.pravatar.cc/150?img=15",
+    photo:
+      "https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1200&q=85",
     title: "Code Is a Tool for Solving Problems",
     subtitle: "Good programming starts with understanding people’s needs.",
     content:
@@ -56,7 +61,8 @@ const posts: Post[] = [
   {
     id: 6,
     name: "Olivia Taylor",
-    photo: "https://i.pravatar.cc/150?img=16",
+    photo:
+      "https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?auto=format&fit=crop&w=1200&q=85",
     title: "Keep Moving Toward Your Goals",
     subtitle: "Focus grows when goals are broken into manageable steps.",
     content:
@@ -65,7 +71,8 @@ const posts: Post[] = [
   {
     id: 7,
     name: "James Anderson",
-    photo: "https://i.pravatar.cc/150?img=17",
+    photo:
+      "https://images.unsplash.com/photo-1505751172876-fa1923c5c528?auto=format&fit=crop&w=1200&q=85",
     title: "A Healthier Life, One Habit at a Time",
     subtitle: "Simple routines can support long-term wellbeing.",
     content:
@@ -74,7 +81,8 @@ const posts: Post[] = [
   {
     id: 8,
     name: "Isabella Thomas",
-    photo: "https://i.pravatar.cc/150?img=18",
+    photo:
+      "https://images.unsplash.com/photo-1494438639946-1ebd1d20bf85?auto=format&fit=crop&w=1200&q=85",
     title: "Creativity Begins with Experimenting",
     subtitle: "Trying an unfinished idea can reveal unexpected possibilities.",
     content:
@@ -83,7 +91,8 @@ const posts: Post[] = [
   {
     id: 9,
     name: "William Garcia",
-    photo: "https://i.pravatar.cc/150?img=19",
+    photo:
+      "https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=1200&q=85",
     title: "Investing in What You Learn",
     subtitle: "Knowledge compounds when it is practiced and shared.",
     content:
@@ -92,7 +101,8 @@ const posts: Post[] = [
   {
     id: 10,
     name: "Ava Martinez",
-    photo: "https://i.pravatar.cc/150?img=20",
+    photo:
+      "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=1200&q=85",
     title: "Every Expert Starts Somewhere",
     subtitle: "Ambition becomes achievable through practice and patience.",
     content:

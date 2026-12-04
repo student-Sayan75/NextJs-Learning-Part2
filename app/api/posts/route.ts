@@ -1,7 +1,17 @@
 import posts from "@/data/data";
 
-export async function GET() {
-  return new Response(JSON.stringify(posts), {
+export async function GET(request: Request) {
+  const searchQuery =
+    new URL(request.url).searchParams.get("search")?.trim().toLowerCase() ?? "";
+  const matchingPosts = searchQuery
+    ? posts.filter((post) =>
+        [post.title, post.content, post.subtitle, post.name].some((value) =>
+          value.toLowerCase().includes(searchQuery),
+        ),
+      )
+    : posts;
+
+  return new Response(JSON.stringify(matchingPosts), {
     status: 200,
     headers: {
       "Content-Type": "application/json",
