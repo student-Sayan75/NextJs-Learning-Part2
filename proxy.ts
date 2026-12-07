@@ -11,7 +11,7 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/profile/:path*"],
+  matcher: ["/cources/:path*"],
 };
 
 /*proxy()	: Function executed before the matched request

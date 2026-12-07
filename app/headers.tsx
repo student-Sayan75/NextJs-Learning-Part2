@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useMainContext } from "@/context/ThemeContext";
 
 export default function Header() {
   const [query, setQuery] = useState("");
@@ -12,6 +13,7 @@ export default function Header() {
     router.push(`/view-posts?search=${encodeURIComponent(query)}`);
   };
 
+  const { theme, toggleTheme } = useMainContext();
   return (
     <header className="w-full flex items-center justify-between px-6 py-4 bg-white shadow-sm">
       <h1 className="text-2xl font-semibold text-gray-800">All Posts</h1>
@@ -50,6 +52,25 @@ export default function Header() {
         >
           View Posts
         </Link>
+
+        <Link
+          href="/users"
+          className="px-5 py-2 rounded-lg border border-blue-600 text-blue-600 font-medium hover:bg-blue-50 transition"
+        >
+          Users
+        </Link>
+        <Link
+          href="/reviews"
+          className="px-5 py-2 rounded-lg border border-blue-600 text-blue-600 font-medium hover:bg-blue-50 transition"
+        >
+          Reviews
+        </Link>
+        <button
+          onClick={toggleTheme}
+          className="px-5 py-2 rounded-lg border border-gray-300 text-gray-800 font-medium hover:bg-gray-100 transition"
+        >
+          {theme}
+        </button>
       </nav>
     </header>
   );

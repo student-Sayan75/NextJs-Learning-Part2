@@ -148,10 +148,241 @@ Posts are stored in an in-memory array. Changes remain available only while the 
 
 The login and proxy examples do not implement secure authentication or token validation.
 
-## 6. Build and lint
+## 6. Concept of server-only code using the server-only package
+
+The server-only package allows you to mark certain modules or functions as server-only, ensuring they are never included in client-side bundles. This is useful for code that handles sensitive operations, such as reading environment variables, accessing a database, or performing secure authentication checks. By using server-only code, you can enforce a clear separation between client and server responsibilities, enhancing security and maintainability.
+
+For example, you might create a module that reads a secret API key from an environment variable and exports a function to fetch data from a secure API. By marking this module as server-only, you prevent the API key from being exposed to the client, while still allowing your server-side code to use it safely.
+
+```ts
+// server-only-module.ts
+import { serverOnly } from "server-only";
+
+serverOnly();
+
+export async function fetchSecureData() {
+  const apiKey = process.env.SECURE_API_KEY;
+  const response = await fetch(
+    `https://secure-api.example.com/data?apiKey=${apiKey}`,
+  );
+  return response.json();
+}
+```
+
+## 7. Installing any 3rd party package
+
+To use the server-only package or any other 3rd party package, just install it from the npm package manager, for example:
 
 ```bash
-npm run lint
-npm run build
-npm start
+npm install server-only
+```
+
+## 8. Concept of client-only package that ensures certain modules or functions are only included in client-side bundles
+
+This is useful for code that should not run on the server, such as browser-specific APIs, client-side state management, or UI interactions. By using client-only code, you can enforce a clear separation between client and server responsibilities, improving maintainability and avoiding potential security issues.
+
+For example, you might create a module that manages client-side state or interacts with the browser's local storage. By marking this module as client-only, you prevent it from being included in server-side bundles, ensuring it only runs in the browser environment.
+
+```ts
+// client-only-module.ts
+import { clientOnly } from "client-only";
+
+clientOnly();
+
+export function useClientState() {
+  const [state, setState] = useState(() => {
+    const saved = localStorage.getItem("state");
+    return saved ? JSON.parse(saved) : null;
+  });
+
+  useEffect(() => {
+    localStorage.setItem("state", JSON.stringify(state));
+  }, [state]);
+
+  return [state, setState] as const;
+}
+```
+
+"use client" directive also do the same job as the client-only package by marking a module as client-only. When you add `"use client"` at the top of a file, Next.js ensures that the module is only included in client-side bundles and never executed on the server. This is particularly useful for React components that rely on client-side features like hooks, browser APIs, or client-side state management.
+
+For example:
+
+```ts
+// client-component.tsx
+"use client";
+import { useState, useEffect } from "react";
+
+export default function ClientComponent() {
+  const [count, setCount] = useState(0);
+
+  useEffect(() => {
+    console.log("Client-side effect");
+  }, []);
+
+  return (
+    <div>
+      <p>Count: {count}</p>
+      <button onClick={() => setCount(count + 1)}>Increment</button>
+    </div>
+  );
+}
+```
+
+## 9. Concept of context provider in Next.js
+
+In Next.js, a context provider is used to share state or functionality across multiple components without having to pass props down manually at every level. This is particularly useful for global state management, theming, authentication, and other cross-cutting concerns.
+
+For example, you might create a theme context to manage light and dark modes across your application:
+
+```ts
+// ThemeContext.tsx
+import { createContext, useContext, useState, ReactNode } from "react";
+
+interface ThemeContextType {
+  theme: "light" | "dark";
+  toggleTheme: () => void;
+}
+
+const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
+
+export function ThemeProvider({ children }: { children: ReactNode }) {
+  const [theme, setTheme] = useState<"light" | "dark">("light");
+  const toggleTheme = () => setTheme(theme === "light" ? "dark" : "light");
+
+  return (
+    <ThemeContext.Provider value={{ theme, toggleTheme }}>
+      {children}
+    </ThemeContext.Provider>
+  );
+}
+
+export function useTheme() {
+  const context = useContext(ThemeContext);
+  if (!context) {
+    throw new Error("useTheme must be used within a ThemeProvider");
+  }
+  return context;
+}
+```
+
+## 10. data fetching in server components without any hooks
+
+In Next.js, server components allow you to fetch data directly within the component without relying on client-side hooks like `useEffect`. This enables better performance and SEO since the data is fetched on the server and sent to the client as pre-rendered HTML.
+
+For example:
+
+```ts
+// server-component.tsx
+import { Suspense } from "react";
+
+async function fetchData() {
+  const response = await fetch("https://jsonplaceholder.typicode.com/posts");
+  return response.json();
+}
+
+export default async function ServerComponent() {
+  const data = await fetchData();
+
+  return (
+    <div>
+      <h1>Posts</h1>
+      <ul>
+        {data.map((post: any) => (
+          <li key={post.id}>{post.title}</li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+```
+
+## 11. fetching data on the client side
+
+directly using hooks and use this method only when you need to put interactive elements that require client-side state or effects.
+
+For example:
+
+```ts
+// client-component.tsx
+import { useEffect, useState } from "react";
+
+export default function ClientComponent() {
+  const [data, setData] = useState<any>([]);
+
+  useEffect(() => {
+    fetch("https://jsonplaceholder.typicode.com/posts")
+      .then((response) => response.json())
+      .then((data) => setData(data));
+  }, []);
+
+  return (
+    <div>
+      <h1>Posts</h1>
+      <ul>
+        {data.map((post: any) => (
+          <li key={post.id}>{post.title}</li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+```
+
+## 12.sequential data fetching
+
+Sequential data fetching refers to fetching data in a specific order, where one request depends on the result of the previous one. In Next.js server components, you can achieve this by awaiting each fetch call sequentially.
+
+example is in the /users/page.tsx file where each photo card sequentially fetches the author details using the `Author` component.
+
+```
+
+```
+
+## 13. parallel data fetching
+
+Parallel data fetching refers to fetching multiple data sources simultaneously, rather than waiting for each one to complete sequentially. In Next.js server components, you can achieve this using `Promise.all`.
+
+For example:
+
+```ts
+async function fetchData() {
+  const postsPromise = fetch("https://jsonplaceholder.typicode.com/posts").then(
+    (res) => res.json(),
+  );
+  const usersPromise = fetch("https://jsonplaceholder.typicode.com/users").then(
+    (res) => res.json(),
+  );
+
+  const [posts, users] = await Promise.all([postsPromise, usersPromise]);
+  return { posts, users };
+}
+```
+
+## 14. request memorization
+
+Request memorization refers to caching the results of network requests to avoid redundant fetching. In Next.js server components, you can achieve this by using the `cache` option in the `fetch` function.
+
+For example:
+
+```ts
+async function fetchData() {
+  const response = await fetch("https://jsonplaceholder.typicode.com/posts", {
+    cache: "force-cache",
+  });
+  return response.json();
+}
+```
+## 15. fetching data from database
+
+Fetching data from a database in Next.js server components typically involves using a database client to query your database directly. This allows you to fetch data server-side without exposing your database credentials to the client.
+
+For example, using a hypothetical database client:
+
+```ts
+import { db } from "@/lib/db";
+
+export default async function fetchUsers() {
+  const users = await db.user.findMany();
+  return users;
+}
 ```
