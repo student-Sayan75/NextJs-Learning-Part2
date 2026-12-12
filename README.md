@@ -4,13 +4,19 @@ A small posts application for practicing the Next.js 16 App Router. It supports 
 
 ## Pages built while learning
 
-**Home page** (signed out)
+**Authentication with Clerk**
+
+![Sign up with Clerk](docs/screenshots/SignUpWithClerk.png)
+**Home page** (signed in)
 
 ![Home page](docs/screenshots/home.png)
 
 **View posts**
 
 ![Post listing](docs/screenshots/view-posts.png)
+**Individual post**
+
+![Individual post](docs/screenshots/detailed-post.png)
 
 **Create a post**
 
