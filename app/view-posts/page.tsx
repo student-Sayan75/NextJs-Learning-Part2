@@ -1,4 +1,5 @@
 "use client";
+// "use cache";
 import Link from "next/link";
 import { Suspense, useEffect, useState } from "react";
 import type { Post } from "@/data/data";
@@ -82,9 +83,10 @@ export default function PostsPage() {
   return (
     <Suspense
       fallback={
-        <p role="status" className="py-10 text-center">
-          Loading posts...
-        </p>
+        //design a spinner
+        <div className="flex justify-center items-center py-10">
+          <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-600"></div>
+        </div>
       }
     >
       <PostsContent />

@@ -1,4 +1,5 @@
 "use client";
+import { UserButton, Show, SignInButton, SignUpButton } from "@clerk/nextjs";
 import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -15,63 +16,108 @@ export default function Header() {
 
   const { theme, toggleTheme } = useMainContext();
   return (
-    <header className="w-full flex items-center justify-between px-6 py-4 bg-white shadow-sm">
-      <h1 className="text-2xl font-semibold text-gray-800">All Posts</h1>
-
-      <div className="w-1/3">
-        <form
-          onSubmit={(e) => handleSearch(e)}
-          className="flex w-full overflow-hidden rounded-lg border border-gray-300 focus-within:ring-2 focus-within:ring-blue-500"
+    <header className="sticky top-0 z-50 flex w-full flex-wrap items-center justify-between gap-3 bg-background/80 px-6 py-4 shadow-sm backdrop-blur-2xl">
+      <Show when="signed-in">
+        {/* App logo and name that navigates to the home page */}
+        <h1
+          className="text-2xl font-bold cursor-pointer text-gray-800 hover:text-blue-600 transition"
+          onClick={() => {
+            router.push("/");
+          }}
         >
-          <input
-            type="text"
-            placeholder="Search posts..."
-            className="min-w-0 flex-1 px-4 py-2 focus:outline-none"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
+          <img
+            src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRC4FPdp7A-lB3oWJSyQbgHvNh5Hp7HlYMBXaj65rSb5w&s=10"
+            alt="Logo"
+            className="inline-block w-8 h-8 mr-2"
           />
-          <button
-            type="submit"
-            className="shrink-0 bg-blue-600 px-4 py-2 font-medium text-white transition hover:bg-blue-700"
+          <span className="align-middle text-xl font-bold">Post App</span>
+        </h1>
+        {/* Search bar for finding posts */}
+        <div className="flex w-full justify-end sm:w-1/4">
+          <form
+            onSubmit={(e) => handleSearch(e)}
+            className="flex w-full overflow-hidden rounded-lg border border-gray-300 focus-within:ring-2 focus-within:ring-blue-500"
           >
-            Search
+            <input
+              type="text"
+              placeholder="Search posts..."
+              className="min-w-0 flex-1 px-4 py-2 focus:outline-none"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
+            <button
+              type="submit"
+              className="shrink-0 bg-blue-600 px-4 py-2 font-medium text-white transition hover:bg-blue-700"
+            >
+              Search
+            </button>
+          </form>
+        </div>
+        {/* Navigation links for different sections of the app */}
+        <nav className="flex max-w-full items-center gap-4 overflow-x-auto whitespace-nowrap">
+          <Link
+            href="/create-post"
+            className="px-5 py-2 rounded-lg bg-blue-600 text-white font-medium hover:bg-blue-700 transition"
+          >
+            Create Post
+          </Link>
+
+          <Link
+            href="/view-posts"
+            className="px-5 py-2 rounded-lg border border-blue-600 text-blue-600 font-medium hover:bg-blue-50 transition"
+          >
+            View Posts
+          </Link>
+
+          <Link
+            href="/users"
+            className="px-5 py-2 rounded-lg border border-blue-600 text-blue-600 font-medium hover:bg-blue-50 transition"
+          >
+            Users
+          </Link>
+          <Link
+            href="/reviews"
+            className="px-5 py-2 rounded-lg border border-blue-600 text-blue-600 font-medium hover:bg-blue-50 transition"
+          >
+            Reviews
+          </Link>
+          <Link
+            href="/user-db"
+            className="px-5 py-2 rounded-lg border border-blue-600 text-blue-600 font-medium hover:bg-blue-50 transition"
+          >
+            User DB
+          </Link>
+          <Link
+            href="/create-user"
+            className="px-5 py-2 rounded-lg border border-blue-600 text-blue-600 font-medium hover:bg-blue-50 transition"
+          >
+            Create User
+          </Link>
+          <button
+            onClick={toggleTheme}
+            className="px-5 py-2 rounded-lg border border-gray-300 text-gray-800 font-medium hover:bg-gray-100 transition"
+          >
+            {theme}
           </button>
-        </form>
-      </div>
-      <nav className="flex items-center gap-4">
-        <Link
-          href="/create-post"
-          className="px-5 py-2 rounded-lg bg-blue-600 text-white font-medium hover:bg-blue-700 transition"
-        >
-          Create Post
-        </Link>
+        </nav>
+        User: <UserButton />
+      </Show>
 
-        <Link
-          href="/view-posts"
-          className="px-5 py-2 rounded-lg border border-blue-600 text-blue-600 font-medium hover:bg-blue-50 transition"
-        >
-          View Posts
-        </Link>
-
-        <Link
-          href="/users"
-          className="px-5 py-2 rounded-lg border border-blue-600 text-blue-600 font-medium hover:bg-blue-50 transition"
-        >
-          Users
-        </Link>
-        <Link
-          href="/reviews"
-          className="px-5 py-2 rounded-lg border border-blue-600 text-blue-600 font-medium hover:bg-blue-50 transition"
-        >
-          Reviews
-        </Link>
-        <button
-          onClick={toggleTheme}
-          className="px-5 py-2 rounded-lg border border-gray-300 text-gray-800 font-medium hover:bg-gray-100 transition"
-        >
-          {theme}
-        </button>
-      </nav>
+      <Show when="signed-out">
+        <h1 className="text-2xl font-bold mb-4">Welcome, Guest!</h1>
+        <div className="flex items-center gap-4">
+          <SignInButton mode="modal">
+            <button className="px-5 py-2 rounded-lg border border-blue-600 text-blue-600 font-medium hover:bg-blue-50 transition">
+              Log In
+            </button>
+          </SignInButton>
+          <SignUpButton mode="modal">
+            <button className="px-5 py-2 rounded-lg border border-blue-600 text-blue-600 font-medium hover:bg-blue-50 transition">
+              Sign Up
+            </button>
+          </SignUpButton>
+        </div>
+      </Show>
     </header>
   );
 }

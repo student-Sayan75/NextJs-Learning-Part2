@@ -2,8 +2,23 @@
 
 A small posts application for practicing the Next.js 16 App Router. It supports browsing, searching, creating, editing, and deleting sample posts through pages and Route Handlers.
 
+## Pages built while learning
+
+**Home page** (signed out)
+
+![Home page](docs/screenshots/home.png)
+
+**View posts**
+
+![Post listing](docs/screenshots/view-posts.png)
+
+**Create a post**
+
+![Create post form](docs/screenshots/create-post.png)
+
 ## Contents
 
+0. [Pages built while learning](#pages-built-while-learning)
 1. [Run the project](#1-run-the-project)
 2. [Project features](#2-project-features)
 3. [API routes](#3-api-routes)
@@ -20,7 +35,20 @@ A small posts application for practicing the Next.js 16 App Router. It supports 
    10. [React state, effects, and forms](#410-react-state-effects-and-forms)
    11. [TypeScript and styling](#411-typescript-and-styling)
 5. [Current limitations](#5-current-limitations)
-6. [Build and lint](#6-build-and-lint)
+6. [Server-only code](#6-concept-of-server-only-code-using-the-server-only-package)
+7. [Installing third-party packages](#7-installing-any-3rd-party-package)
+8. [Client-only code](#8-concept-of-client-only-package-that-ensures-certain-modules-or-functions-are-only-included-in-client-side-bundles)
+9. [Context providers](#9-concept-of-context-provider-in-nextjs)
+10. [Server-side data fetching](#10-data-fetching-in-server-components-without-any-hooks)
+11. [Client-side data fetching](#11-fetching-data-on-the-client-side)
+12. [Sequential data fetching](#12-sequential-data-fetching)
+13. [Parallel data fetching](#13-parallel-data-fetching)
+14. [Request memorization](#14-request-memorization)
+15. [Fetching data from a database](#15-fetching-data-from-database)
+16. [Data fetching and creation](#16-data-fetching-and-creation)
+17. [Creating data with a client form](#16-data-fetching-and-creation-from-client-component-using-form)
+18. [Caching in Next.js](#17-concept-of-caching-in-nextjs)
+19. [Authentication with Clerk](#18-authentication-with-clerk)
 
 ## 1. Run the project
 
@@ -328,7 +356,7 @@ export default function ClientComponent() {
 }
 ```
 
-## 12.sequential data fetching
+## 12. sequential data fetching
 
 Sequential data fetching refers to fetching data in a specific order, where one request depends on the result of the previous one. In Next.js server components, you can achieve this by awaiting each fetch call sequentially.
 
@@ -372,6 +400,7 @@ async function fetchData() {
   return response.json();
 }
 ```
+
 ## 15. fetching data from database
 
 Fetching data from a database in Next.js server components typically involves using a database client to query your database directly. This allows you to fetch data server-side without exposing your database credentials to the client.
@@ -384,5 +413,241 @@ import { db } from "@/lib/db";
 export default async function fetchUsers() {
   const users = await db.user.findMany();
   return users;
+}
+```
+
+## 16. Data fetching and creation
+
+Data fetching and data creation in Next.js server components typically involves using a database client to interact with your database. You can fetch existing records and create new ones directly on the server side without exposing your database credentials to the client.
+
+For example, creating a new user:
+
+```ts
+import { db } from "@/lib/db";
+
+export default async function createUser() {
+  const newUser = await db.user.create({
+    data: {
+      name: "New User",
+      email: `newuser${Math.random().toString(36).substring(2, 8)}@example.com`,
+      phone: "123-456-7890",
+    },
+  });
+  return newUser;
+}
+```
+
+## 16. Data fetching and creation from client component using form
+
+In Next.js, you can create a client component that includes a form for creating new records. When the form is submitted, it can call an API route or server action to create the new record in the database.
+
+For example, a simple client component for creating a new user:
+
+```tsx
+import { useState } from "react";
+
+export default function CreateUserForm() {
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await fetch("/api/create-user", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ name, email, phone }),
+    });
+  };
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <input
+        type="text"
+        placeholder="Name"
+        value={name}
+        onChange={(e) => setName(e.target.value)}
+      />
+      <input
+        type="email"
+        placeholder="Email"
+        value={email}
+        onChange={(e) => setEmail(e.target.value)}
+      />
+      <input
+        type="text"
+        placeholder="Phone"
+        value={phone}
+        onChange={(e) => setPhone(e.target.value)}
+      />
+      <button type="submit">Create User</button>
+    </form>
+  );
+}
+```
+
+## 17. concept of caching in Next.js
+
+In a Next.js page, you can use the `"use cache"` directive at the top of your server component to enable caching for the data fetching logic within that page. This helps in reducing redundant database queries and improves the overall performance of your application.
+
+Next.js provides built-in caching mechanisms to optimize data fetching and improve performance. You can use the `"use cache"` directive in your server components to enable caching for specific data fetching operations. This allows Next.js to cache the results of your fetch requests and serve them efficiently without repeatedly hitting the database or API.
+
+### 17.1 in a page
+
+For instance, consider a Next.js page that fetches and displays a list of users. By adding the `"use cache"` directive at the top of the page, you can ensure that the data fetching logic benefits from caching.
+
+example:
+
+```ts
+"use cache";
+import { db } from "@/lib/db";
+
+export default async function fetchUsers() {
+  const users = await db.user.findMany();
+  return users;
+}
+```
+
+**Important:** The `"use cache"` directive works well in the build mode and may not behave as expected in development mode. Therefore, always test caching behavior in the production build to ensure it functions as intended.
+
+### 17.2 in a server component
+
+In a server component, you can also use the `"use cache"` directive to enable caching for data fetching operations. This ensures that the fetched data is cached and reused across multiple requests, improving performance and reducing redundant database queries.
+
+example:
+
+```ts
+"use cache";
+import { db } from "@/lib/db";
+
+export default async function UsersList() {
+  const users = await db.user.findMany();
+  return (
+    <ul>
+      {users.map((user) => (
+        <li key={user.id}>{user.name}</li>
+      ))}
+    </ul>
+  );
+}
+```
+
+**Important:** Similar to pages, the `"use cache"` directive in server components works best in the production build. Always verify caching behavior in the production environment to ensure it functions as expected.
+
+### 17.3 in components
+
+In a regular React component, you can also use the `"use cache"` directive to enable caching for data fetching operations. This ensures that the fetched data is cached and reused across multiple renders, improving performance and reducing redundant API calls.
+
+example:
+
+```ts
+"use cache";
+import { db } from "@/lib/db";
+
+export default async function UsersComponent() {
+  const users = await db.user.findMany();
+  return (
+    <div>
+      {users.map((user) => (
+        <p key={user.id}>{user.name}</p>
+      ))}
+    </div>
+  );
+}
+```
+
+**Important:** Similar to pages and server components, the `"use cache"` directive in regular components works best in the production build. Always verify caching behavior in the production environment to ensure it functions as expected.
+
+**Note:** The `"use cache"` directive is primarily intended for server-side data fetching. Using it in client-side components may not provide the same caching benefits and could lead to unexpected behavior during development. Therefore, it is recommended to use this directive mainly in server components and pages where server-side caching can be effectively utilized.
+
+### Summary
+
+The `"use cache"` directive in Next.js allows you to enable caching for server-side data fetching operations. It can be used in pages, server components, and regular components to improve performance by reusing previously fetched data and reducing redundant database queries or API calls. However, it is important to note that this directive works best in the production build, and its behavior in development mode may not accurately reflect the caching behavior in production. Therefore, always test caching functionality in the production environment to ensure it works as intended. Use this directive primarily in server-side contexts to maximize its benefits.
+
+## 18. Authentication with Clerk
+
+Clerk is an authentication solution for Next.js applications that provides user management, sign-in, and sign-up functionality. It allows you to easily integrate authentication into your app without having to build it from scratch.
+
+### 18.1 Installation
+
+To get started with Clerk, install the necessary packages:
+
+```bash
+npm install @clerk/nextjs
+```
+
+### 18.2 Configuration
+
+Create a Clerk account and obtain your API keys. Then, configure Clerk in your Next.js application by adding the following to your `next.config.js`:
+
+```js
+module.exports = {
+  env: {
+    NEXT_PUBLIC_CLERK_FRONTEND_API: process.env.NEXT_PUBLIC_CLERK_FRONTEND_API,
+    CLERK_API_KEY: process.env.CLERK_API_KEY,
+  },
+};
+```
+
+### 18.3 Usage
+
+Wrap your application with the `ClerkProvider` in `app/layout.tsx`:
+
+```tsx
+import { ClerkProvider } from "@clerk/nextjs";
+
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  return <ClerkProvider>{children}</ClerkProvider>;
+}
+```
+
+### 18.4 Sign-In and Sign-Up
+
+To add sign-in and sign-up functionality, you can use the `SignIn` and `SignUp` components provided by Clerk. For example, create `app/sign-in/page.tsx`:
+
+```tsx
+import { SignIn } from "@clerk/nextjs";
+
+export default function SignInPage() {
+  return <SignIn />;
+}
+```
+
+And create `app/sign-up/page.tsx`:
+
+```tsx
+import { SignUp } from "@clerk/nextjs";
+
+export default function SignUpPage() {
+  return <SignUp />;
+}
+```
+
+With these pages in place, users can navigate to `/sign-in` to sign in and `/sign-up` to create a new account. Clerk will handle the authentication flow and user management automatically.
+
+### 18.5 Protecting Routes
+
+To protect certain routes and ensure only authenticated users can access them, you can use the `SignedIn` and `SignedOut` components from Clerk. For example, in `app/view-posts/page.tsx`:
+
+```tsx
+import { SignedIn, SignedOut } from "@clerk/nextjs";
+
+export default function ViewPostsPage() {
+  return (
+    <>
+      <SignedIn>
+        <p>Here are the posts...</p>
+      </SignedIn>
+      <SignedOut>
+        <p>Please sign in to view the posts.</p>
+      </SignedOut>
+    </>
+  );
 }
 ```

@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import Header from "./headers";
-import { Main } from "next/document";
+import { ClerkProvider } from "@clerk/nextjs";
 import { MainProvider } from "@/context/ThemeContext";
+import Footer from "./Footer";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -27,12 +28,15 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">
-        <MainProvider>
-          <Header />
-          {children}
-        </MainProvider>
-      </body>
+      <ClerkProvider>
+        <body className="min-h-screen flex flex-col">
+          <MainProvider>
+            <Header />
+            <main className="flex-1">{children}</main>
+            <Footer />
+          </MainProvider>
+        </body>
+      </ClerkProvider>
     </html>
   );
 }
