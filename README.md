@@ -574,86 +574,702 @@ The `"use cache"` directive in Next.js allows you to enable caching for server-s
 
 ## 18. Authentication with Clerk
 
-Clerk is an authentication solution for Next.js applications that provides user management, sign-in, and sign-up functionality. It allows you to easily integrate authentication into your app without having to build it from scratch.
+# Clerk Authentication with Next.js 16
 
-### 18.1 Installation
+## 1. What is Clerk?
 
-To get started with Clerk, install the necessary packages:
+Clerk is an authentication and user management service that provides:
+
+- User registration (Sign Up).
+- User login (Sign In).
+- Google authentication.
+- Email verification.
+- Password recovery.
+- User session management.
+- Authentication and authorization.
+
+Instead of building authentication from scratch, Clerk provides ready-made components and APIs.
+
+---
+
+# 2. Installation and Configuration
+
+### Install Clerk
 
 ```bash
 npm install @clerk/nextjs
 ```
 
-### 18.2 Configuration
+### Configure `.env.local`
 
-Create a Clerk account and obtain your API keys. Then, configure Clerk in your Next.js application by adding the following to your `next.config.js`:
+```env
+NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=pk_test_xxxxx
+CLERK_SECRET_KEY=sk_test_xxxxx
 
-```js
-module.exports = {
-  env: {
-    NEXT_PUBLIC_CLERK_FRONTEND_API: process.env.NEXT_PUBLIC_CLERK_FRONTEND_API,
-    CLERK_API_KEY: process.env.CLERK_API_KEY,
-  },
-};
+NEXT_PUBLIC_CLERK_SIGN_IN_URL=/login
+NEXT_PUBLIC_CLERK_SIGN_UP_URL=/signup
+
+NEXT_PUBLIC_CLERK_SIGN_IN_FALLBACK_REDIRECT_URL=/dashboard
+NEXT_PUBLIC_CLERK_SIGN_UP_FALLBACK_REDIRECT_URL=/dashboard
 ```
 
-### 18.3 Usage
+Development keys (`pk_test` and `sk_test`) are used during local development.
 
-Wrap your application with the `ClerkProvider` in `app/layout.tsx`:
+---
+
+# 3. Configure Clerk Provider
+
+ClerkProvider makes Clerk's authentication context available throughout your application.
+
+### `app/layout.tsx`
 
 ```tsx
 import { ClerkProvider } from "@clerk/nextjs";
 
 export default function RootLayout({
   children,
-}: {
+}: Readonly<{
   children: React.ReactNode;
-}) {
-  return <ClerkProvider>{children}</ClerkProvider>;
+}>) {
+  return (
+    <ClerkProvider>
+      <html lang="en">
+        <body>{children}</body>
+      </html>
+    </ClerkProvider>
+  );
 }
 ```
 
-### 18.4 Sign-In and Sign-Up
+---
 
-To add sign-in and sign-up functionality, you can use the `SignIn` and `SignUp` components provided by Clerk. For example, create `app/sign-in/page.tsx`:
+# 4. Clerk Authentication Using Modal
+
+Clerk provides two components:
+
+- `SignInButton`
+- `SignUpButton`
+
+Both can open authentication forms inside modals.
+
+### Example: Header.tsx
+
+```tsx
+"use client";
+
+import { Show, UserButton, SignInButton, SignUpButton } from "@clerk/nextjs";
+
+export default function Header() {
+  return (
+    <header>
+      {/* Display when user is signed in */}
+      <Show when="signed-in">
+        <h1>Welcome Back!</h1>
+
+        <UserButton />
+      </Show>
+
+      {/* Display when user is signed out */}
+      <Show when="signed-out">
+        <h1>Welcome, Guest!</h1>
+
+        <SignInButton mode="modal" forceRedirectUrl="/dashboard">
+          <button>Login</button>
+        </SignInButton>
+
+        <SignUpButton mode="modal" forceRedirectUrl="/dashboard">
+          <button>Sign Up</button>
+        </SignUpButton>
+      </Show>
+    </header>
+  );
+}
+```
+
+### What is `Show`?
+
+`Show` conditionally renders components based on authentication status.
+
+```tsx
+<Show when="signed-in">
+  <h1>User is logged in</h1>
+</Show>
+
+<Show when="signed-out">
+  <h1>User is not logged in</h1>
+</Show>
+```
+
+**Other useful Clerk components:**
+
+| Component       | Purpose                                   |
+| --------------- | ----------------------------------------- |
+| `Show`          | Conditionally displays UI                 |
+| `UserButton`    | Displays user profile and account menu    |
+| `SignInButton`  | Opens login form                          |
+| `SignUpButton`  | Opens registration form                   |
+| `SignOutButton` | Provides logout functionality             |
+| `SignedIn`      | Renders content for authenticated users   |
+| `SignedOut`     | Renders content for unauthenticated users |
+
+---
+
+# 5. Authentication Using Separate Pages
+
+Instead of modal authentication, you can create dedicated login and signup pages.
+
+### Folder structure
+
+```text
+app/
+ ├── login/
+ │    └── [[...login]]/
+ │         └── page.tsx
+ │
+ └── signup/
+      └── [[...signup]]/
+           └── page.tsx
+```
+
+### Login Page
+
+`app/login/[[...login]]/page.tsx`
 
 ```tsx
 import { SignIn } from "@clerk/nextjs";
 
-export default function SignInPage() {
-  return <SignIn />;
+export default function LoginPage() {
+  return (
+    <div className="flex justify-center items-center min-h-screen">
+      <SignIn signUpUrl="/signup" forceRedirectUrl="/dashboard" />
+    </div>
+  );
 }
 ```
 
-And create `app/sign-up/page.tsx`:
+### Signup Page
+
+`app/signup/[[...signup]]/page.tsx`
 
 ```tsx
 import { SignUp } from "@clerk/nextjs";
 
-export default function SignUpPage() {
-  return <SignUp />;
-}
-```
-
-With these pages in place, users can navigate to `/sign-in` to sign in and `/sign-up` to create a new account. Clerk will handle the authentication flow and user management automatically.
-
-### 18.5 Protecting Routes
-
-To protect certain routes and ensure only authenticated users can access them, you can use the `SignedIn` and `SignedOut` components from Clerk. For example, in `app/view-posts/page.tsx`:
-
-```tsx
-import { SignedIn, SignedOut } from "@clerk/nextjs";
-
-export default function ViewPostsPage() {
+export default function SignupPage() {
   return (
-    <>
-      <SignedIn>
-        <p>Here are the posts...</p>
-      </SignedIn>
-      <SignedOut>
-        <p>Please sign in to view the posts.</p>
-      </SignedOut>
-    </>
+    <div className="flex justify-center items-center min-h-screen">
+      <SignUp signInUrl="/login" forceRedirectUrl="/dashboard" />
+    </div>
   );
 }
 ```
+
+Clerk handles the authentication forms, validation and verification.
+
+---
+
+# 6. Getting the Logged-in User ID
+
+This is one of the most important concepts.
+
+Clerk assigns every registered user a unique and persistent `userId`.
+
+Whenever the same user logs in again, the ID remains the same.
+
+### Using `auth()` in Server Components
+
+```tsx
+import { auth } from "@clerk/nextjs/server";
+
+export default async function Dashboard() {
+  const { userId } = await auth();
+
+  console.log(userId);
+
+  return (
+    <div>
+      <h1>Dashboard</h1>
+      <p>User ID: {userId}</p>
+    </div>
+  );
+}
+```
+
+### Understanding the result
+
+| Authentication status | userId         |
+| --------------------- | -------------- |
+| Signed in             | Unique user ID |
+| Signed out            | `null`         |
+
+Example:
+
+```text
+Sayan  → user_abc123
+Rahul  → user_xyz789
+Sayan logs in again → user_abc123
+```
+
+### Important
+
+The Clerk user ID is not automatically stored in your MongoDB or PostgreSQL database.
+
+You need to store it yourself if you want to associate your application data with Clerk users.
+
+For example:
+
+```js
+{
+  title: "My First Blog",
+  content: "Learning Next.js",
+  authorId: "user_abc123"
+}
+```
+
+---
+
+# 7. Protecting Normal Pages
+
+Suppose you have a dashboard that should only be accessible to authenticated users.
+
+Next.js 16 uses `proxy.ts` instead of the older `middleware.ts` convention.
+
+### `proxy.ts`
+
+```tsx
+import { clerkMiddleware } from "@clerk/nextjs/server";
+
+export default clerkMiddleware();
+
+export const config = {
+  matcher: [
+    "/((?!_next|[^?]*\\.(?:html?|css|js(?!on)|jpe?g|webp|png|gif|svg|ttf|woff2?|ico)).*)",
+    "/(api|trpc)(.*)",
+  ],
+};
+```
+
+### Protect an individual page
+
+`app/dashboard/page.tsx`
+
+```tsx
+import { auth } from "@clerk/nextjs/server";
+
+export default async function Dashboard() {
+  await auth.protect();
+
+  return (
+    <div>
+      <h1>Welcome to Dashboard!</h1>
+    </div>
+  );
+}
+```
+
+If an unauthenticated user visits `/dashboard`, Clerk redirects them to the configured sign-in page or authentication flow.
+
+### Alternative: Manually check authentication
+
+```tsx
+import { auth } from "@clerk/nextjs/server";
+import { redirect } from "next/navigation";
+
+export default async function Dashboard() {
+  const { userId } = await auth();
+
+  if (!userId) {
+    redirect("/login");
+  }
+
+  return <h1>Welcome to Dashboard!</h1>;
+}
+```
+
+**Difference:**
+
+- `auth.protect()` → Clerk handles the authentication protection.
+- `auth()` → Gives you authentication information so you can implement your own logic.
+
+Use `auth.protect()` when you simply want to restrict access.
+
+---
+
+# 8. Protecting API Routes
+
+Authentication is not only necessary for pages.
+
+Your API routes must also be protected because someone can directly send requests through Postman, browser tools or another application.
+
+### Example: Protected GET API
+
+`app/api/posts/route.ts`
+
+```tsx
+import { auth } from "@clerk/nextjs/server";
+import { NextResponse } from "next/server";
+
+export async function GET() {
+  const { userId } = await auth();
+
+  if (!userId) {
+    return NextResponse.json(
+      { message: "Unauthorized access" },
+      { status: 401 },
+    );
+  }
+
+  return NextResponse.json({
+    message: "Authenticated successfully",
+    userId,
+  });
+}
+```
+
+### How does it work?
+
+1. User sends a GET request.
+2. Clerk checks the authentication session.
+3. If authenticated, Clerk provides the user ID.
+4. If not authenticated, `userId` is `null`.
+5. API returns 401 Unauthorized.
+
+### Protecting POST APIs
+
+Example:
+
+```tsx
+import { auth } from "@clerk/nextjs/server";
+import { NextResponse } from "next/server";
+
+export async function POST(req: Request) {
+  const { userId } = await auth();
+
+  if (!userId) {
+    return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
+  }
+
+  const body = await req.json();
+
+  // Perform database operation here.
+  // Associate the resource with userId.
+
+  return NextResponse.json({
+    message: "Post created successfully",
+    authorId: userId,
+    data: body,
+  });
+}
+```
+
+**Important:** Never trust a user ID supplied by the frontend for ownership. Always obtain the authenticated ID from `auth()` on the server.
+
+---
+
+# 9. Using User ID with MongoDB
+
+Suppose you are creating a blogging application.
+
+You want every post to belong to the user who created it.
+
+### Example Mongoose Schema
+
+```js
+import mongoose from "mongoose";
+
+const postSchema = new mongoose.Schema({
+  title: {
+    type: String,
+    required: true,
+  },
+
+  content: {
+    type: String,
+    required: true,
+  },
+
+  authorId: {
+    type: String,
+    required: true,
+  },
+});
+
+export default mongoose.models.Post || mongoose.model("Post", postSchema);
+```
+
+### Creating a post
+
+```tsx
+const { userId } = await auth();
+
+if (!userId) {
+  return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
+}
+
+const post = await Post.create({
+  title: body.title,
+  content: body.content,
+  authorId: userId,
+});
+```
+
+### Fetching only the logged-in user's posts
+
+```js
+const posts = await Post.find({
+  authorId: userId,
+});
+```
+
+This ensures that you retrieve posts belonging to the authenticated user.
+
+---
+
+# 10. Important Clerk Concepts
+
+| Function / Component | Usage                                            |
+| -------------------- | ------------------------------------------------ |
+| `ClerkProvider`      | Makes Clerk available throughout the application |
+| `Show`               | Conditional UI based on authentication           |
+| `SignInButton`       | Opens login modal or redirects to login          |
+| `SignUpButton`       | Opens registration modal or redirects to signup  |
+| `UserButton`         | User profile and account controls                |
+| `auth()`             | Gets authentication information on the server    |
+| `auth.protect()`     | Protects server-side resources                   |
+| `clerkMiddleware()`  | Initializes Clerk during request processing      |
+| `userId`             | Unique ID of authenticated user                  |
+
+---
+
+# 11. Authentication Flow – Complete Understanding
+
+```text
+             USER VISITS WEBSITE
+                     |
+                     |
+              Is User Signed In?
+                 /       \
+               YES        NO
+                |          |
+         Show Dashboard   Show Login
+         and UserButton   and Signup
+                |          |
+                |       User Logs In
+                |          |
+                |       Clerk Verifies
+                |          |
+                |       Authentication
+                |          |
+                |       Generates Session
+                |          |
+                |       Provides userId
+                |          |
+                +----------+
+                     |
+                     |
+               Dashboard
+                     |
+              auth.protect()
+                     |
+             Access Granted
+                     |
+             User Uses Website
+                     |
+          API Request to Server
+                     |
+                auth()
+                     |
+              Verify userId
+                     |
+             Database Operation
+```
+
+---
+
+# 12. Important Security Points
+
+1. Never expose `CLERK_SECRET_KEY` to the frontend.
+2. Always protect sensitive API routes.
+3. Never trust user IDs received from frontend requests.
+4. Use `auth()` to identify the currently authenticated user.
+5. Use `auth.protect()` to restrict access.
+6. Authentication and authorization are different:
+   - Authentication: Who are you?
+   - Authorization: What are you allowed to access?
+7. Protect Server Actions as well as API routes.
+8. Validate user ownership before updating or deleting database records.
+
+---
+
+## Final Revision
+
+Remember these four important things:
+
+**1. Conditional UI:**
+
+```tsx
+<Show when="signed-in">
+  <UserButton />
+</Show>
+
+<Show when="signed-out">
+  <SignInButton mode="modal">
+    <button>Login</button>
+  </SignInButton>
+</Show>
+```
+
+**2. Get User ID:**
+
+```tsx
+const { userId } = await auth();
+```
+
+**3. Protect Pages:**
+
+```tsx
+await auth.protect();
+```
+
+**4. Protect APIs:**
+
+```tsx
+const { userId } = await auth();
+
+if (!userId) {
+  return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+}
+```
+
+# 13. Clerk Authentication – useUser(), currentUser() and auth()
+
+These three functions help you access user information and authentication status in a Next.js application.
+
+1. useUser()
+
+- Used in: Client Components.
+- Purpose: Get the logged-in user's profile information.
+- Returns isLoaded, isSignedIn, and user.
+- It is a React hook.
+  Example:
+  "use client";
+
+```
+import { useUser } from "@clerk/nextjs";
+
+export default function Profile() {
+const { isLoaded, isSignedIn, user } = useUser();
+
+if (!isLoaded) return <p>Loading...</p>;
+if (!isSignedIn) return <p>Please login</p>;
+
+return (
+<div>
+<h1>{user.firstName}</h1>
+<p>{user.id}</p>
+<p>{user.primaryEmailAddress?.emailAddress}</p>
+<img src={user.imageUrl} alt="Profile" />
+</div>
+);
+}
+```
+
+Important properties:
+
+- user.id – Unique user ID.
+- user.firstName – First name.
+- user.lastName – Last name.
+- user.fullName – Full name.
+- user.primaryEmailAddress – Primary email.
+- user.imageUrl – Profile picture.
+
+2. currentUser()
+
+- Used in: Server Components, Route Handlers and Server Actions.
+- Purpose: Get the complete user profile from Clerk's backend.
+- It is an asynchronous function.
+- Returns the user object or null if nobody is logged in.
+  Example:
+
+```tsx
+import { currentUser } from "@clerk/nextjs/server";
+
+export default async function Profile() {
+  const user = await currentUser();
+
+  if (!user) return <p>Please login</p>;
+
+  return (
+    <div>
+      <h1>{user.firstName}</h1>
+      <p>{user.id}</p>
+      <p>{user.emailAddresses[0]?.emailAddress}</p>
+    </div>
+  );
+}
+```
+
+Important: Use it only when you need complete user profile information. It makes a backend API call and counts towards Clerk's API rate limits.
+
+3. auth()
+
+- Used in: Server Components, Route Handlers and Server Actions.
+- Purpose: Get authentication and session-related information.
+- Mainly used to check whether a user is authenticated and identify the logged-in user.
+- It is an asynchronous function.
+  Example:
+
+```tsx
+import { auth } from "@clerk/nextjs/server";
+
+export default async function Dashboard() {
+  const { userId, isAuthenticated } = await auth();
+
+  if (!isAuthenticated) {
+    return <p>Please login</p>;
+  }
+
+  return <h1>Welcome, {userId}</h1>;
+}
+```
+
+Important properties:
+
+- userId – Unique ID of the logged-in user.
+- isAuthenticated – Whether the user is authenticated.
+- sessionId – Current session ID.
+- getToken() – Gets the current session JWT.
+
+4. Difference Between Them
+   Feature useUser() currentUser() auth()
+   Environment Client Server Server
+   Returns User profile Complete user object Auth/session information
+   Async No Yes Yes
+   Main purpose Display user details Access full profile Authentication and security
+   API call No backend user fetch Yes No full user fetch
+5. Which One Should You Use?
+
+- useUser() – When displaying user details in your UI, such as name, email and profile picture.
+- currentUser() – When you need complete user information on the server.
+- auth() – When checking authentication, protecting routes or identifying the logged-in user.
+  Practical Example: Saving Blog Posts
+  Suppose a logged-in user creates a blog post.
+
+Use auth() to get the user's ID on the server:
+import { auth } from "@clerk/nextjs/server";
+
+export async function POST(req: Request) {
+const { userId } = await auth();
+
+if (!userId) {
+return Response.json(
+{ error: "Unauthorized" },
+{ status: 401 }
+);
+}
+
+const body = await req.json();
+
+// Save post with authorId: userId
+}
+
+Remember: Never trust a userId received from the frontend for ownership or authorization. Always get it from server-side authentication.

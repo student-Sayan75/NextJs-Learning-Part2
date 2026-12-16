@@ -16,11 +16,11 @@ export default function Header() {
 
   const { theme, toggleTheme } = useMainContext();
   return (
-    <header className="sticky top-0 z-50 flex w-full flex-wrap items-center justify-between gap-3 bg-background/80 px-6 py-4 shadow-sm backdrop-blur-2xl">
+    <header className="sticky top-0 z-50 flex w-full items-center gap-2 bg-background/80 px-3 py-3 shadow-sm backdrop-blur-2xl sm:gap-3 sm:px-6">
       <Show when="signed-in">
         {/* App logo and name that navigates to the home page */}
         <h1
-          className="text-2xl font-bold cursor-pointer text-gray-800 hover:text-blue-600 transition"
+          className="shrink-0 cursor-pointer whitespace-nowrap text-2xl font-bold text-gray-800 transition hover:text-blue-600"
           onClick={() => {
             router.push("/");
           }}
@@ -30,10 +30,12 @@ export default function Header() {
             alt="Logo"
             className="inline-block w-8 h-8 mr-2"
           />
-          <span className="align-middle text-xl font-bold">Post App</span>
+          <span className="hidden align-middle text-xl font-bold lg:inline">
+            Post App
+          </span>
         </h1>
         {/* Search bar for finding posts */}
-        <div className="flex w-full justify-end sm:w-1/4">
+        <div className="flex w-28 shrink-0 justify-end sm:w-44 xl:w-56">
           <form
             onSubmit={(e) => handleSearch(e)}
             className="flex w-full overflow-hidden rounded-lg border border-gray-300 focus-within:ring-2 focus-within:ring-blue-500"
@@ -41,20 +43,29 @@ export default function Header() {
             <input
               type="text"
               placeholder="Search posts..."
-              className="min-w-0 flex-1 px-4 py-2 focus:outline-none"
+              className="min-w-0 flex-1 px-2 py-2 focus:outline-none sm:px-3"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
             />
             <button
               type="submit"
-              className="shrink-0 bg-blue-600 px-4 py-2 font-medium text-white transition hover:bg-blue-700"
+              className="shrink-0 bg-blue-600 px-2 py-2 font-medium text-white transition hover:bg-blue-700 sm:px-3"
             >
               Search
             </button>
           </form>
         </div>
         {/* Navigation links for different sections of the app */}
-        <nav className="flex max-w-full items-center gap-4 overflow-x-auto whitespace-nowrap">
+        <nav
+          aria-label="Main navigation"
+          className="flex min-w-0 flex-1 items-center gap-2 overflow-x-auto whitespace-nowrap"
+        >
+          <Link
+            href="/dashboard"
+            className="px-5 py-2 rounded-lg border border-blue-600 text-blue-600 font-medium hover:bg-blue-50 transition"
+          >
+            Dashboard
+          </Link>
           <Link
             href="/create-post"
             className="px-5 py-2 rounded-lg bg-blue-600 text-white font-medium hover:bg-blue-700 transition"
@@ -99,19 +110,29 @@ export default function Header() {
           >
             {theme}
           </button>
+          <Link
+            href="/my-profile"
+            className="px-5 py-2 rounded-lg border border-blue-600 text-blue-600 font-medium hover:bg-blue-50 transition"
+          >
+            My Profile
+          </Link>
         </nav>
-        User: <UserButton />
+        <div className="flex shrink-0 items-center">
+          <UserButton />
+        </div>
       </Show>
 
       <Show when="signed-out">
-        <h1 className="text-2xl font-bold mb-4">Welcome, Guest!</h1>
-        <div className="flex items-center gap-4">
-          <SignInButton mode="modal">
+        <h1 className="min-w-0 flex-1 text-lg font-bold sm:text-2xl">
+          Welcome, Guest!
+        </h1>
+        <div className="flex shrink-0 items-center gap-2 sm:gap-4">
+          <SignInButton mode="modal" forceRedirectUrl="/dashboard">
             <button className="px-5 py-2 rounded-lg border border-blue-600 text-blue-600 font-medium hover:bg-blue-50 transition">
               Log In
             </button>
           </SignInButton>
-          <SignUpButton mode="modal">
+          <SignUpButton mode="modal" forceRedirectUrl="/dashboard">
             <button className="px-5 py-2 rounded-lg border border-blue-600 text-blue-600 font-medium hover:bg-blue-50 transition">
               Sign Up
             </button>

@@ -1,13 +1,18 @@
+"use client";
 import Image from "next/image";
-import { Show } from "@clerk/nextjs";
+import { Show, useUser } from "@clerk/nextjs";
 
 function Home() {
+  const { user } = useUser();
   return (
     //design a beautiful landing page
     <>
       <Show when="signed-in">
         <div className="flex flex-col items-center justify-center min-h-screen bg-gradient-to-r from-blue-500 to-purple-600 text-white">
-          <h1 className="text-5xl font-bold mb-6">Welcome to Our Platform</h1>
+          <h1 className="text-5xl font-bold mb-6">
+            {" "}
+            {user?.firstName ?? "Guest"}, Welcome to Our Platform
+          </h1>
           <p className="text-lg mb-8">
             Discover amazing content and connect with others.
           </p>
@@ -21,7 +26,9 @@ function Home() {
       </Show>
       <Show when="signed-out">
         <div className="flex flex-col items-center justify-center min-h-screen bg-gradient-to-r from-blue-500 to-purple-600 text-white">
-          <h1 className="text-5xl font-bold mb-6">Welcome to Our Platform</h1>
+          <h1 className="text-5xl font-bold mb-6">
+            Hello! Guest Welcome to Our Platform
+          </h1>
           <p className="text-lg mb-8">
             Discover amazing content and connect with others.
           </p>
